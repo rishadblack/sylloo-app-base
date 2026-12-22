@@ -353,6 +353,237 @@
             }
         }
     },
+    "List Sales Collections": {
+        "door": "rest",
+        "method": "GET",
+        "path": "lists/sales-collections",
+        "answer": {
+            "data": [
+                {
+                    "id": "01JD5A0C0000000000000C0LL1",
+                    "customer_id": "01JD5A0C0000000000000CUST1",
+                    "customer_name": "Example Corner Shop",
+                    "order_code": null,
+                    "method": "Cash",
+                    "cash": true,
+                    "amount": 300,
+                    "ref": null,
+                    "note": null,
+                    "state": "booked",
+                    "waiting_reason": null,
+                    "has_photo": false,
+                    "office_note": null,
+                    "collected_at": "2026-12-22T09:30:00Z"
+                }
+            ],
+            "removed": [],
+            "page": 1,
+            "per_page": 200,
+            "has_more": false,
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "List Sales Customers": {
+        "door": "rest",
+        "method": "GET",
+        "path": "lists/sales-customers",
+        "answer": {
+            "data": [
+                {
+                    "id": "01JD5A0C0000000000000CUST1",
+                    "code": "C-0042",
+                    "name": "Example Corner Shop",
+                    "business_name": null,
+                    "mobile": "01700000001",
+                    "address": "1 Example Road",
+                    "latitude": 23.8067,
+                    "longitude": 90.369,
+                    "group_id": "01JD5A0C0000000000000GR0P1",
+                    "due": 230,
+                    "overdue": 0,
+                    "waiting": 0,
+                    "credit_limit": 5000,
+                    "credit_left": 4770,
+                    "unchecked": false
+                }
+            ],
+            "removed": [],
+            "page": 1,
+            "per_page": 200,
+            "has_more": false,
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "List Sales Handovers": {
+        "door": "rest",
+        "method": "GET",
+        "path": "lists/sales-handovers",
+        "answer": {
+            "data": [
+                {
+                    "id": "01JD5A0C0000000000000HAND1",
+                    "amount": 200,
+                    "received": 200,
+                    "state": "accepted",
+                    "note": null,
+                    "office_note": null,
+                    "sent_at": "2026-12-22T09:30:00Z"
+                }
+            ],
+            "removed": [],
+            "page": 1,
+            "per_page": 200,
+            "has_more": false,
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "List Sales Orders": {
+        "door": "rest",
+        "method": "GET",
+        "path": "lists/sales-orders",
+        "answer": {
+            "data": [
+                {
+                    "id": "01JD5A0C0000000000000RDR01",
+                    "code": "SA-000012",
+                    "customer_id": "01JD5A0C0000000000000CUST1",
+                    "customer_name": "Example Corner Shop",
+                    "date": "2026-12-22T09:30:00Z",
+                    "delivery_date": "2026-12-24",
+                    "state": "on_the_way",
+                    "reasons": [],
+                    "office_note": null,
+                    "note": null,
+                    "discount": null,
+                    "total": 460,
+                    "due": 460,
+                    "paid": "unpaid",
+                    "mine": true,
+                    "may_change": false,
+                    "tracking": [
+                        {
+                            "courier": "Example Courier",
+                            "number": "EX-0001",
+                            "status": "Sent",
+                            "url": "https://courier.example.test/EX-0001"
+                        }
+                    ],
+                    "lines": [
+                        {
+                            "product_id": "01JD5A0C0000000000000PR0D1",
+                            "name": "Example Tea 500 g",
+                            "quantity": 2,
+                            "unit_id": null,
+                            "price": 200,
+                            "subtotal": 400,
+                            "note": null
+                        }
+                    ]
+                },
+                {
+                    "id": "01JD5A0C0000000000000RDR02",
+                    "code": "SA-000013",
+                    "customer_id": "01JD5A0C0000000000000CUST1",
+                    "customer_name": "Example Corner Shop",
+                    "date": "2026-12-22T09:30:00Z",
+                    "delivery_date": "2026-12-24",
+                    "state": "refused",
+                    "reasons": [],
+                    "office_note": "Only 5% please",
+                    "note": null,
+                    "discount": "10%",
+                    "total": 414,
+                    "due": 414,
+                    "paid": "unpaid",
+                    "mine": true,
+                    "may_change": true,
+                    "tracking": [],
+                    "lines": [
+                        {
+                            "product_id": "01JD5A0C0000000000000PR0D1",
+                            "name": "Example Tea 500 g",
+                            "quantity": 2,
+                            "unit_id": null,
+                            "price": 200,
+                            "subtotal": 400,
+                            "note": null
+                        }
+                    ]
+                }
+            ],
+            "removed": [],
+            "page": 1,
+            "per_page": 200,
+            "has_more": false,
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "List Sales Products": {
+        "door": "rest",
+        "method": "GET",
+        "path": "lists/sales-products",
+        "answer": {
+            "data": [
+                {
+                    "id": "01JD5A0C0000000000000PR0D1",
+                    "code": "TEA500",
+                    "barcodes": [
+                        "2000000000015"
+                    ],
+                    "name": "Example Tea 500 g",
+                    "category_id": null,
+                    "image": null,
+                    "price": 200,
+                    "price_with_vat": 230,
+                    "price_without_vat": 200,
+                    "sale": null,
+                    "prices": {
+                        "01JD5A0C0000000000000GR0P1": {
+                            "price": 190,
+                            "price_with_vat": 218.5,
+                            "price_without_vat": 190,
+                            "sale": null
+                        }
+                    },
+                    "units": [
+                        {
+                            "id": "01JD5A0C0000000000000VN1T1",
+                            "name": "Box",
+                            "factor": 12,
+                            "ratio": 12
+                        }
+                    ],
+                    "stock": "in",
+                    "stock_number": null
+                }
+            ],
+            "removed": [],
+            "page": 1,
+            "per_page": 200,
+            "has_more": false,
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
     "Me": {
         "door": "device",
         "method": "GET",
@@ -533,6 +764,223 @@
             }
         }
     },
+    "Sales Collect": {
+        "door": "rest",
+        "method": "POST",
+        "path": "actions/sales/collect",
+        "answer": {
+            "data": {
+                "id": "01JD5A0C0000000000000C0LL2",
+                "customer_id": "01JD5A0C0000000000000CUST1",
+                "customer_name": "Example Corner Shop",
+                "order_code": null,
+                "method": "Bank transfer",
+                "cash": false,
+                "amount": 230,
+                "ref": "TX-EXAMPLE-9",
+                "note": null,
+                "state": "waiting",
+                "waiting_reason": null,
+                "has_photo": true,
+                "office_note": null,
+                "collected_at": "2026-12-22T09:30:00Z"
+            },
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "Sales Customer": {
+        "door": "rest",
+        "method": "POST",
+        "path": "actions/sales/customer",
+        "answer": {
+            "data": {
+                "id": "01JD5A0C0000000000000CUST1",
+                "code": "C-0042",
+                "name": "Example Corner Shop",
+                "business_name": null,
+                "mobile": "01700000001",
+                "address": "1 Example Road",
+                "latitude": 23.8067,
+                "longitude": 90.369,
+                "group_id": null,
+                "due": 0,
+                "overdue": 0,
+                "waiting": 0,
+                "credit_limit": 0,
+                "credit_left": null,
+                "unchecked": true
+            },
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "Sales Handover": {
+        "door": "rest",
+        "method": "POST",
+        "path": "actions/sales/handover",
+        "answer": {
+            "data": {
+                "id": "01JD5A0C0000000000000HAND2",
+                "amount": 200,
+                "received": null,
+                "state": "waiting",
+                "note": null,
+                "office_note": null,
+                "sent_at": "2026-12-22T09:30:00Z"
+            },
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "Sales Order Withdraw": {
+        "door": "rest",
+        "method": "POST",
+        "path": "actions/sales/order-withdraw",
+        "answer": {
+            "data": {
+                "order_id": "01JD5A0C0000000000000RDR01",
+                "withdrawn": true
+            },
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "Sales Order": {
+        "door": "rest",
+        "method": "POST",
+        "path": "actions/sales/order",
+        "answer": {
+            "data": {
+                "id": "01JD5A0C0000000000000RDR01",
+                "code": "SA-000012",
+                "customer_id": "01JD5A0C0000000000000CUST1",
+                "customer_name": "Example Corner Shop",
+                "date": "2026-12-22T09:30:00Z",
+                "delivery_date": "2026-12-24",
+                "state": "approved",
+                "reasons": [],
+                "office_note": null,
+                "note": null,
+                "discount": null,
+                "total": 460,
+                "due": 460,
+                "paid": "unpaid",
+                "mine": true,
+                "may_change": false,
+                "tracking": [],
+                "lines": [
+                    {
+                        "product_id": "01JD5A0C0000000000000PR0D1",
+                        "name": "Example Tea 500 g",
+                        "quantity": 2,
+                        "unit_id": null,
+                        "price": 200,
+                        "subtotal": 400,
+                        "note": null
+                    }
+                ]
+            },
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "Sales Pay Link": {
+        "door": "rest",
+        "method": "POST",
+        "path": "actions/sales/pay-link",
+        "answer": {
+            "data": {
+                "order_id": "01JD5A0C0000000000000RDR01",
+                "url": "https://demo.example.test/invoice/example-link",
+                "amount": 460
+            },
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "Sales Setup": {
+        "door": "rest",
+        "method": "GET",
+        "path": "reads/sales-setup",
+        "answer": {
+            "data": {
+                "may_collect": true,
+                "may_add_customers": true,
+                "target": {
+                    "period": 1,
+                    "amount": 100000,
+                    "reached": 45000,
+                    "percent": 45,
+                    "until": "2026-12-31"
+                },
+                "holds_overdue": true,
+                "vat_after_discount": true,
+                "max_discount": 5,
+                "cash": 100,
+                "cash_limit": 5000,
+                "cash_on_the_way": 200,
+                "methods": [
+                    {
+                        "id": "01JD5A0C0000000000000METH1",
+                        "name": "Bank transfer",
+                        "cheque": false
+                    }
+                ],
+                "categories": [
+                    {
+                        "id": "01JD5A0C0000000000000CATE1",
+                        "name": "Drinks"
+                    }
+                ],
+                "currency": "৳"
+            },
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
+    "Sales Stock": {
+        "door": "rest",
+        "method": "GET",
+        "path": "reads/sales-stock",
+        "answer": {
+            "data": {
+                "stock": [
+                    {
+                        "id": "01JD5A0C0000000000000PR0D1",
+                        "stock": "low",
+                        "stock_number": null
+                    }
+                ]
+            },
+            "server_time": "2026-12-22T09:30:00Z",
+            "anchor": {
+                "at": "2026-12-22T09:30:00Z",
+                "sig": "b3c1f0…e9a2"
+            }
+        }
+    },
     "Sign Out": {
         "door": "device",
         "method": "POST",
@@ -548,7 +996,7 @@
         "answer": {
             "token": "52|Xy8…",
             "type": "bearer",
-            "expires_at": "2026-12-17T09:00:00Z",
+            "expires_at": "2099-12-17T09:00:00Z",
             "employee": {
                 "id": "01JD89FAQDDDDDDDDDDDDDDDDD",
                 "name": "Karim Hossain",

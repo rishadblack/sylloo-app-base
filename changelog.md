@@ -2,6 +2,15 @@
 
 All notable changes to `rishadblack/sylloo-app-base` are documented in this file.
 
+## 1.2.2 - 2026-12-22
+
+### Fixed
+
+- A PIN box (Create PIN, PIN and lock) shows its own label as the placeholder. wire-bootstrap's automatic
+  "Type :label" made the second box read "Type Type it again" (and "Type আবার লিখুন" in Bangla). Issue #177.
+- Test data: the example sign-in no longer expires (it ended on 2026-12-17 and failed every test that signs in), and
+  `office-examples.json` equals the API collection again (50 examples, the field sales ones included).
+
 ## 1.2.1 - 2026-11-22
 
 ### Security (sylloo-app-native audit 2026-11-21)

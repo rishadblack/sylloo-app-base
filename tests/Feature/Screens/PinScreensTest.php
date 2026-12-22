@@ -111,6 +111,15 @@ describe('create PIN', function () {
         Livewire::test(CreatePin::class)->assertRedirect(route('sylloo.sign-in'));
     });
 
+    it('uses each PIN box label as its placeholder, never "Type" plus the label', function () {
+        sentToCreatePin($this->device->addMember(pin: null)->memberKey());
+
+        Livewire::test(CreatePin::class)
+            ->assertSeeHtml('placeholder="Type it again"')
+            ->assertDontSee('Type Type it again')
+            ->assertSeeHtml('placeholder="PIN"');
+    });
+
     it('shows what an app adds', function () {
         sentToCreatePin($this->device->addMember(pin: null)->memberKey());
         app(Hooks::class)->add('create_pin.bottom', fn () => 'Same PIN on the till');

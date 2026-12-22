@@ -129,7 +129,7 @@
                         <x-wire-bootstrap::input.code wire:model="fields.{{ $field->name }}" :label="$field->label" :help="$field->hint" :groups="4" :length="4" separator="-" formatted wrapper-class="mb-3 sylloo-code-field" />
                         @break
                     @case('pin')
-                        <x-wire-bootstrap::input.password wire:model="fields.{{ $field->name }}" :label="$field->label" :help="$field->hint" inputmode="numeric" maxlength="6" autocomplete="off" class="sylloo-pin-input" />
+                        <x-wire-bootstrap::input.password wire:model="fields.{{ $field->name }}" :label="$field->label" :help="$field->hint" :placeholder="(string) $field->label" inputmode="numeric" maxlength="6" autocomplete="off" class="sylloo-pin-input" />
                         @break
                     @case('pin_pad')
                         <div class="sylloo-pin">
