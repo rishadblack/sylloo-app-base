@@ -2,6 +2,15 @@
 
 All notable changes to `rishadblack/sylloo-app-base` are documented in this file.
 
+## 1.3.0 - 2026-12-25
+
+### Added
+
+- Device diagnosis (`../sylloo-erp-docs/erp/device-api.md` "Connection test"): `DeviceTestRunner::run()` takes
+  `$diagnose` and `$printTest`, an app answers `diagnosis()` with more checks and a report; `sendDiagnosis()` sends one
+  started on the device. `DeviceApi::deviceTestResult()` takes an optional report, new `deviceDiagnosis()`
+  (`POST v1/diagnosis`). Without a report the call is as before.
+
 ## 1.2.2 - 2026-12-22
 
 ### Fixed

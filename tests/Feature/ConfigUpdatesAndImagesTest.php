@@ -250,6 +250,59 @@ it('answers the connection test with the shared checks and the app\'s own', func
         ->and($platform->notices[0][0])->toBe('Sylloo test');
 });
 
+describe('a diagnosis', function () {
+    beforeEach(function () {
+        fakePlatform();
+        Http::preventStrayRequests();
+        Http::fake(['*' => Http::response(['status' => 'passed'])]);
+        $this->runner = new class extends DeviceTestRunner
+        {
+            /** @var list<bool> */
+            public array $asked = [];
+
+            protected function deviceApi(): DeviceApi
+            {
+                return new DeviceApi(new ApiService(activatedDevice()));
+            }
+
+            protected function askState(): ?array
+            {
+                return stateAnswer();
+            }
+
+            protected function diagnosis(bool $printTest): ?array
+            {
+                $this->asked[] = $printTest;
+
+                return ['checks' => [$this->check('printer', true)], 'report' => ['sections' => [['key' => 'printers', 'text' => 'EPSON']]]];
+            }
+        };
+    });
+
+    it('is not made for a plain test, whose answer stays as it was', function () {
+        $this->runner->run('01JTEST');
+
+        expect($this->runner->asked)->toBe([]);
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), 'v1/test-result') && ! array_key_exists('report', $request->data()));
+    });
+
+    it('goes along with the test when the ERP asks, printing only when asked', function () {
+        expect($this->runner->run('01JTEST', true)['sent'])->toBeTrue();
+        $this->runner->run('01JTEST', true, true);
+
+        expect($this->runner->asked)->toBe([false, true]);
+        Http::assertSent(fn ($request) => ($request['report']['sections'][0]['text'] ?? null) === 'EPSON'
+            && collect($request['checks'])->contains('key', 'printer'));
+    });
+
+    it('is sent from the device itself without a test id, and never prints', function () {
+        expect($this->runner->sendDiagnosis()['sent'])->toBeTrue()
+            ->and($this->runner->asked)->toBe([false]);
+        Http::assertSent(fn ($request) => str_ends_with($request->url(), 'v1/diagnosis') && ! array_key_exists('test_id', $request->data())
+            && $request['report']['sections'][0]['key'] === 'printers');
+    });
+});
+
 describe('the image cache', function () {
     beforeEach(function () {
         config(['erp.base_url' => 'https://sylloo-erp.example', 'erp.image_hosts' => ['sylloo.app']]);

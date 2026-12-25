@@ -16,6 +16,9 @@ use Throwable;
  */
 abstract class DeviceTestRunner
 {
+    /** The most checks the ERP takes in one answer. */
+    public const MAX_CHECKS = 40;
+
     /**
      * The device calls of the activation under test (with its device key).
      */
@@ -29,11 +32,12 @@ abstract class DeviceTestRunner
     abstract protected function askState(): ?array;
 
     /**
-     * Runs the checks and sends them. Returns the checks and whether the ERP took the answer.
+     * Runs the checks and sends them. Returns the checks and whether the ERP took the answer. With `$diagnose` the
+     * app's diagnosis ({@see self::diagnosis()}) goes along; `$printTest` lets it print test slips.
      *
      * @return array{checks: list<array{key: string, ok: bool, detail?: string}>, sent: bool}
      */
-    public function run(string $testId): array
+    public function run(string $testId, bool $diagnose = false, bool $printTest = false): array
     {
         $checks = [];
 
@@ -53,9 +57,45 @@ abstract class DeviceTestRunner
             $checks[] = $check;
         }
 
-        $sent = (bool) $this->attempt(fn () => $this->deviceApi()->deviceTestResult($testId, array_slice($checks, 0, 40))->successful());
+        $diagnosis = $diagnose ? $this->attempt(fn () => $this->diagnosis($printTest)) : null;
+        $checks = [...$checks, ...($diagnosis['checks'] ?? [])];
+        $report = $diagnosis['report'] ?? null;
+
+        $sent = (bool) $this->attempt(fn () => $this->deviceApi()->deviceTestResult($testId, array_slice($checks, 0, self::MAX_CHECKS), $report)->successful());
 
         return ['checks' => $checks, 'sent' => $sent];
+    }
+
+    /**
+     * A diagnosis started on the device itself, not asked by the ERP: the connection, the app's checks and its
+     * diagnosis. Never prints. Returns the checks and whether the ERP took them.
+     *
+     * @return array{checks: list<array{key: string, ok: bool, detail?: string}>, sent: bool}
+     */
+    public function sendDiagnosis(): array
+    {
+        $state = $this->attempt(fn () => $this->askState());
+        $diagnosis = $this->attempt(fn () => $this->diagnosis(false));
+        $checks = [
+            $this->check('connection', is_array($state), Texts::office('device_test_unreachable')),
+            ...$this->moreChecks(),
+            ...($diagnosis['checks'] ?? []),
+        ];
+
+        $sent = (bool) $this->attempt(fn () => $this->deviceApi()->deviceDiagnosis(array_slice($checks, 0, self::MAX_CHECKS), $diagnosis['report'] ?? null)->successful());
+
+        return ['checks' => $checks, 'sent' => $sent];
+    }
+
+    /**
+     * The app's own diagnosis: more checks and a report for Sylloo support (`{made_at, app_version, os, sections:
+     * [{key, text}]}`), or null for an app without one.
+     *
+     * @return array{checks: list<array{key: string, ok: bool, detail?: string}>, report: array<string, mixed>|null}|null
+     */
+    protected function diagnosis(bool $printTest): ?array
+    {
+        return null;
     }
 
     /**
@@ -67,7 +107,7 @@ abstract class DeviceTestRunner
     }
 
     /**
-     * The app's own checks, after the shared ones (keys `[a-z0-9_.]{1,48}`, at most 40 checks in all).
+     * The app's own checks, after the shared ones (keys `[a-z0-9_.]{1,48}`, at most {@see self::MAX_CHECKS} in all).
      *
      * @return list<array{key: string, ok: bool, detail?: string}>
      */

@@ -48,13 +48,26 @@ class DeviceApi
     }
 
     /**
-     * The answer to the ERP's connection test (`POST test-result`, device-test-plan.md): `{test_id, checks}`.
+     * The answer to the ERP's connection test (`POST test-result`, device-api.md "Connection test"): `{test_id, checks}`,
+     * and the `report` when the ERP asked for a diagnosis (an ERP that does not know it ignores it).
      *
      * @param  list<array{key: string, ok: bool, detail?: string}>  $checks
+     * @param  array<string, mixed>|null  $report
      */
-    public function deviceTestResult(string $testId, array $checks): Response
+    public function deviceTestResult(string $testId, array $checks, ?array $report = null): Response
     {
-        return $this->device()->postOnce('v1/test-result', ['test_id' => $testId, 'checks' => $checks], ApiService::INTERACTIVE_TIMEOUT_SECONDS * 2);
+        return $this->device()->postOnce('v1/test-result', ['test_id' => $testId, 'checks' => $checks, ...($report === null ? [] : ['report' => $report])], ApiService::INTERACTIVE_TIMEOUT_SECONDS * 2);
+    }
+
+    /**
+     * A diagnosis started on the device itself (`POST diagnosis`): the same checks and report, without a test id.
+     *
+     * @param  list<array{key: string, ok: bool, detail?: string}>  $checks
+     * @param  array<string, mixed>|null  $report
+     */
+    public function deviceDiagnosis(array $checks, ?array $report = null): Response
+    {
+        return $this->device()->postOnce('v1/diagnosis', ['checks' => $checks, 'report' => $report], ApiService::INTERACTIVE_TIMEOUT_SECONDS * 2);
     }
 
     /**
