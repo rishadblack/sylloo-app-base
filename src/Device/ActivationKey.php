@@ -51,9 +51,25 @@ class ActivationKey
      */
     public function isUnreadable(): bool
     {
-        $stored = $this->store->get(self::SETTING);
+        return self::canNotRead($this->store->get(self::SETTING));
+    }
 
-        return is_string($stored) && $stored !== '' && self::isEncryptedPayload($stored) && $this->get() === null;
+    /**
+     * The same for a value already read from the store.
+     */
+    public static function canNotRead(mixed $stored): bool
+    {
+        if (! is_string($stored) || $stored === '' || ! self::isEncryptedPayload($stored)) {
+            return false;
+        }
+
+        try {
+            Crypt::decryptString($stored);
+
+            return false;
+        } catch (DecryptException) {
+            return true;
+        }
     }
 
     /**

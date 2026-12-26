@@ -136,8 +136,8 @@ describe('PIN pad', function () {
 
         Livewire::test(Pin::class)
             ->assertSeeHtml('wb-pin-pad')
-            ->assertSeeHtml('wbPinPad(')
-            ->assertSeeHtml('\u0022submit\u0022:null')
+            ->assertSeeHtml('x-data="wbPinPad"')
+            ->assertSeeHtml('&quot;submit&quot;:null')
             ->assertSeeHtml('x-on:wb-pin-submit="$wire.run(\'enter\')"')
             ->assertSeeHtml('keydown.window')
             ->assertDontSeeHtml('syllooPinPad')

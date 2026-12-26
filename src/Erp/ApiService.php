@@ -166,13 +166,15 @@ class ApiService
 
     /**
      * Send one call: refused without dialling while the breaker is open (unless this is a probe), and every outcome
-     * tells the breaker whether the ERP can be reached.
+     * tells the breaker whether the ERP can be reached. A quick question ($quick) that connected but got no answer in
+     * its second or two says the ERP is slow, not away: it does not count, else three of them would stop the sending
+     * of sales for up to ten minutes on a slow line.
      *
      * @param  Closure(): Response  $send
      *
      * @throws ConnectionException
      */
-    protected function send(Closure $send): Response
+    protected function send(Closure $send, bool $quick = false): Response
     {
         $this->assertSecureBaseUrl();
 
@@ -183,7 +185,9 @@ class ApiService
         try {
             $response = $send();
         } catch (ConnectionException $exception) {
-            ErpCircuitBreaker::recordFailure();
+            if (! $quick || ! self::answeredTooLate($exception)) {
+                ErpCircuitBreaker::recordFailure();
+            }
 
             throw $exception;
         }
@@ -285,13 +289,21 @@ class ApiService
     }
 
     /**
+     * The ERP was reached, but its answer did not come within the call's time.
+     */
+    protected static function answeredTooLate(ConnectionException $exception): bool
+    {
+        return str_contains($exception->getMessage(), 'cURL error 28:') && ! self::neverConnected($exception);
+    }
+
+    /**
      * A GET tried once with a short timeout, for a question the user is waiting on.
      */
     public function getOnce(string $uri, int|float $timeoutSeconds): Response
     {
         return $this->send(fn () => $this->withCredentials(
             Http::baseUrl($this->baseUrl)->acceptJson()->timeout($timeoutSeconds)->connectTimeout($timeoutSeconds)
-        )->get($uri));
+        )->get($uri), quick: true);
     }
 
     /**
@@ -344,7 +356,7 @@ class ApiService
     {
         return $this->send(fn () => $this->withCredentials(
             Http::baseUrl($this->baseUrl)->acceptJson()->timeout($timeoutSeconds)->connectTimeout($connectTimeoutSeconds ?? $timeoutSeconds)
-        )->post($uri, $data));
+        )->post($uri, $data), quick: true);
     }
 
     /**

@@ -38,6 +38,25 @@ describe('the device key', function () {
 });
 
 describe('which screen shows', function () {
+    it('reads the device key once for it', function () {
+        $device = activatedDevice();
+        $store = new class($device->store()->values) extends ArrayDeviceStore
+        {
+            /** @var list<string> */
+            public array $read = [];
+
+            public function get(string $key): mixed
+            {
+                $this->read[] = $key;
+
+                return parent::get($key);
+            }
+        };
+
+        expect((new DeviceState($store))->screen())->toBeNull()
+            ->and(array_count_values($store->read))->toMatchArray(['activation_key' => 1]);
+    });
+
     it('lets an activated device work', function () {
         expect(activatedDevice()->screen())->toBeNull();
     });

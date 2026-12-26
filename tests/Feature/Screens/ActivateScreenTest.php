@@ -207,10 +207,10 @@ it("draws the code with wire-bootstrap's grouped code field (4 × 4 digits, form
 
     Livewire::test(Activate::class)
         ->assertSeeHtml('wb-code')
-        ->assertSeeHtml('wbCode(')
-        ->assertSeeHtml('\u0022groups\u0022:[4,4,4,4]')
-        ->assertSeeHtml('\u0022separator\u0022:\u0022-\u0022')
-        ->assertSeeHtml('\u0022alphanumeric\u0022:false')
-        ->assertSeeHtml('\u0022formatted\u0022:true')
+        ->assertSeeHtml('x-data="wbCode"')
+        ->assertSeeHtml('&quot;groups&quot;:[4,4,4,4]')
+        ->assertSeeHtml('&quot;separator&quot;:&quot;-&quot;')
+        ->assertSeeHtml('&quot;alphanumeric&quot;:false')
+        ->assertSeeHtml('&quot;formatted&quot;:true')
         ->assertDontSeeHtml('syllooCodeField');
 });

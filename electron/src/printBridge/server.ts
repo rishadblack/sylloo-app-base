@@ -48,7 +48,12 @@ export const BRIDGE_PORTS = [38917, 38918, 38919];
 
 export const BRIDGE_PROTOCOL = 1;
 
-const MAX_DOCUMENT_SIZE = '25mb';
+/**
+ * A document is a page of text whose pictures are loaded by address, so a long report stays far under this; it was 25 MB.
+ * The other requests carry only a ticket and a printer name.
+ */
+const MAX_DOCUMENT_SIZE = '10mb';
+const MAX_REQUEST_SIZE = '16kb';
 
 const PAGE_SIZES = ['A3', 'A4', 'A5', 'Legal', 'Letter', 'Tabloid'];
 
@@ -184,7 +189,8 @@ export function createBridgeApp(host: BridgeHost, config: BridgeConfig, port: ()
         next();
     });
 
-    app.use(express.json({ limit: MAX_DOCUMENT_SIZE }));
+    app.use('/v1/print', express.json({ limit: MAX_DOCUMENT_SIZE }));
+    app.use(express.json({ limit: MAX_REQUEST_SIZE }));
 
     const ticketFor = (req: Request, res: Response, scope: 'print' | 'manage', html?: string): boolean => {
         const result = checkTicket(req.body?.ticket, { scope, origin: res.locals.origin, html }, config.publicKeys, nonces);
@@ -202,7 +208,7 @@ export function createBridgeApp(host: BridgeHost, config: BridgeConfig, port: ()
     });
 
     app.get('/v1/nonce', (_req, res) => {
-        res.json({ ok: true, nonce: nonces.issue() });
+        res.json({ ok: true, nonce: nonces.issue(res.locals.origin) });
     });
 
     app.post('/v1/printers', async (req, res) => {

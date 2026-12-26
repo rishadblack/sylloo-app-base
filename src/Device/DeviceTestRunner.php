@@ -5,6 +5,7 @@ namespace Rishadblack\SyllooAppBase\Device;
 use Illuminate\Support\Facades\Log;
 use Rishadblack\SyllooAppBase\Contracts\Notifier;
 use Rishadblack\SyllooAppBase\Erp\DeviceApi;
+use Rishadblack\SyllooAppBase\Support\LogText;
 use Rishadblack\SyllooAppBase\Support\Texts;
 use Throwable;
 
@@ -134,7 +135,7 @@ abstract class DeviceTestRunner
         try {
             return $work();
         } catch (Throwable $exception) {
-            Log::info('Device test: a check failed: '.$exception->getMessage());
+            Log::info('Device test: a check failed: '.LogText::reason($exception));
 
             return null;
         }

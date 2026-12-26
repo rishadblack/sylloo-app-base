@@ -94,6 +94,10 @@ function printSession(): Electron.Session {
 
     sessionReady = true;
 
+    // A document only prints: it gets no permission.
+    printing.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
+    printing.setPermissionCheckHandler(() => false);
+
     printing.protocol.handle('https', (request) => {
         const job = jobs.get(request.url);
 

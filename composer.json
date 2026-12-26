@@ -32,8 +32,8 @@
         "jantinnerezo/livewire-alert": "^4.0",
         "livewire/livewire": "^4.0",
         "rishadblack/larahelpers": "^2.0",
-        "rishadblack/wire-bootstrap": "^1.1",
-        "rishadblack/wire-modals": "^1.0"
+        "rishadblack/wire-bootstrap": "^1.1 || ^2.0",
+        "rishadblack/wire-modals": "^1.0 || ^2.0"
     },
     "require-dev": {
         "larastan/larastan": "^3.0",

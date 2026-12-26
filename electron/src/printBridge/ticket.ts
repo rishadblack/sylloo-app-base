@@ -18,44 +18,71 @@ export type TicketResult = { ok: true; payload: TicketPayload } | { ok: false; c
 /** A nonce is good for this long, by this PC's own running clock: a wrong Windows date can not break printing. */
 export const NONCE_LIFETIME_MS = 60_000;
 
+/** Open numbers of one address, and addresses with open numbers, at one time. */
 const MAX_OPEN_NONCES = 32;
+const MAX_ORIGINS = 256;
 
 /**
  * The one-use numbers the bridge hands out. The server signs the number into a ticket, so a ticket is fresh and used
  * once without the PC clock and the server clock having to agree.
+ *
+ * Each web address has its own numbers: a page asking for many can only push out its own unused ones, never the number
+ * of a business that is printing, and a number is good only for the address it was given to. A number issued without an
+ * address is good for any.
  */
 export class NonceStore {
-    private nonces = new Map<string, number>();
+    /** Per address: number -> when it was issued. */
+    private origins = new Map<string, Map<string, number>>();
 
     constructor(private now: () => number = () => performance.now()) {}
 
-    issue(): string {
+    issue(origin = ''): string {
         this.forgetExpired();
 
-        // Oldest first: a page asking for many numbers can only push out its own unused ones.
-        while (this.nonces.size >= MAX_OPEN_NONCES) {
-            this.nonces.delete(this.nonces.keys().next().value as string);
+        const own = this.origins.get(origin) ?? new Map<string, number>();
+
+        while (own.size >= MAX_OPEN_NONCES) {
+            own.delete(own.keys().next().value as string);
         }
 
         const nonce = randomBytes(16).toString('hex');
-        this.nonces.set(nonce, this.now());
+        own.set(nonce, this.now());
+
+        // The address that asked last goes to the end: when there are too many, the one quiet for longest goes first.
+        this.origins.delete(origin);
+
+        while (this.origins.size >= MAX_ORIGINS) {
+            this.origins.delete(this.origins.keys().next().value as string);
+        }
+
+        this.origins.set(origin, own);
 
         return nonce;
     }
 
-    /** True once for a number this bridge issued within its lifetime. */
-    consume(nonce: string): boolean {
+    /** True once for a number this bridge issued to this address within its lifetime. */
+    consume(nonce: string, origin = ''): boolean {
         this.forgetExpired();
 
-        return this.nonces.delete(nonce);
+        return this.take(nonce, origin) || (origin !== '' && this.take(nonce, ''));
+    }
+
+    private take(nonce: string, origin: string): boolean {
+        return this.origins.get(origin)?.delete(nonce) ?? false;
     }
 
     private forgetExpired(): void {
         const oldest = this.now() - NONCE_LIFETIME_MS;
 
-        for (const [nonce, issuedAt] of this.nonces) {
-            if (issuedAt < oldest) {
-                this.nonces.delete(nonce);
+        for (const [origin, nonces] of this.origins) {
+            for (const [nonce, issuedAt] of nonces) {
+                if (issuedAt < oldest) {
+                    nonces.delete(nonce);
+                }
+            }
+
+            if (nonces.size === 0) {
+                this.origins.delete(origin);
             }
         }
     }
@@ -130,7 +157,7 @@ export function checkTicket(
         return { ok: false, code: 'ticket_wrong_origin' };
     }
 
-    if (!nonces.consume(payload.nonce)) {
+    if (!nonces.consume(payload.nonce, expected.origin)) {
         return { ok: false, code: 'ticket_used' };
     }
 

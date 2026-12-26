@@ -249,6 +249,34 @@ describe('print bridge', () => {
         expect(cleanOptions({ pageSize: { width: 80000, height: 1 } })).toEqual({ copies: 1, landscape: false, pageSize: { width: 80000 } });
         expect(cleanOptions({ pageSize: { width: 1 } })).toEqual({ copies: 1, landscape: false });
     });
+
+    it('keeps the numbers of a business when another website asks for many', async () => {
+        const { nonce } = await (await call('/v1/nonce')).json();
+
+        for (let i = 0; i < 40; i++) {
+            await call('/v1/nonce', {}, 'https://elsewhere.example');
+        }
+
+        expect((await post('/v1/print', printBody(printTicket({ nonce })))).status).toBe(200);
+    });
+
+    it('takes a number only from the address it was given to', async () => {
+        const { nonce } = await (await call('/v1/nonce', {}, 'https://elsewhere.example')).json();
+        const response = await post('/v1/print', printBody(printTicket({ nonce })));
+
+        expect(response.status).toBe(403);
+        expect(await response.json()).toEqual({ ok: false, code: 'ticket_used' });
+    });
+
+    it('takes a long document but no long request elsewhere', async () => {
+        const html = `<p>${'৳ 1,234.50 '.repeat(200_000)}</p>`;
+        const long = await post('/v1/print', { ...printBody(printTicket({ doc: fingerprint(html) })), html });
+        const elsewhere = await post('/v1/printers', { ticket: 'x'.repeat(20_000) });
+
+        expect(long.status).toBe(200);
+        expect(elsewhere.status).toBe(413);
+        expect((await post('/v1/print', { html: 'x'.repeat(11_000_000) })).status).toBe(413);
+    });
 });
 
 describe('print bridge ports', () => {

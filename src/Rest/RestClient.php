@@ -10,6 +10,7 @@ use InvalidArgumentException;
 use Rishadblack\SyllooAppBase\Device\DeviceState;
 use Rishadblack\SyllooAppBase\Erp\ApiService;
 use Rishadblack\SyllooAppBase\Erp\OfficeOutcome;
+use Rishadblack\SyllooAppBase\Support\LogText;
 use Throwable;
 
 /**
@@ -122,11 +123,11 @@ class RestClient
         try {
             return RestWire::read($send());
         } catch (HttpClientException $exception) {
-            Log::info('REST call: not reached: '.$exception->getMessage());
+            Log::info('REST call: not reached: '.LogText::reason($exception));
 
             return RestResult::unreachable();
         } catch (Throwable $exception) {
-            Log::warning('REST call failed: '.$exception->getMessage());
+            Log::warning('REST call failed: '.LogText::reason($exception));
 
             return new RestResult(OfficeOutcome::Unexpected);
         }

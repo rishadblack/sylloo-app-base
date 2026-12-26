@@ -2,6 +2,37 @@
 
 All notable changes to `rishadblack/sylloo-app-base` are documented in this file.
 
+## 1.4.0 - 2026-12-26
+
+### Fixed
+
+- A quick question (`ApiService::getOnce()`, `postOnce()`) that connected but got its answer too late no longer counts as
+  "the ERP is away": three of them stopped every background call for up to ten minutes on a slow line.
+
+### Added
+
+- Electron `openInstallKey()` (`electron/src/installKey.ts`): opens this install's key with the asynchronous safeStorage
+  calls and changes a key that counts as known to others: the new and the older key are both given out until the app
+  has encrypted everything again and calls `finish()`; every step survives a power cut. `installKey()` stays for apps
+  that have not moved yet, but its synchronous calls end with Electron 46.
+
+- Electron updates (`electron/src/updateSignature.ts`): the installer's signature is checked again right before it runs,
+  also for one downloaded by an earlier launch. New options `requireKey` (an installed app without a key refuses every
+  update) and `updateOnlyKey` (a second key that signs only updates, read from `syllooUpdateSignature` in `latest.yml`);
+  without them updates work as before.
+
+### Changed
+
+- Also works with `rishadblack/wire-bootstrap` 2 and `rishadblack/wire-modals` 2; 1.x stays allowed. With 2.x a field's
+  HTML id holds the component id.
+- Electron print service (`electron/src/printBridge`): a printed document gets no browser permission, a document may be
+  10 MB at most (25 before) and any other request 16 KB, and a one-time number is good only for the web address it was
+  given to.
+- Log lines about calls, pictures, the remote config, PIN sign-in and a release are short and hold no values of a failed
+  query and no question part of an address (`Support\LogText`).
+- `DeviceState::isActivated()` and `screen()` read each kept setting once. New `ActivationKey::canNotRead($stored)` for
+  a value already read.
+
 ## 1.3.0 - 2026-12-25
 
 ### Added

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Rishadblack\SyllooAppBase\Contracts\DeviceMember;
 use Rishadblack\SyllooAppBase\Contracts\MemberDirectory;
 use Rishadblack\SyllooAppBase\Device\DeviceState;
+use Rishadblack\SyllooAppBase\Support\LogText;
 use Throwable;
 
 /**
@@ -123,7 +124,7 @@ class PinSignIn
             try {
                 $this->members->deviceApi($member)->signOut();
             } catch (Throwable $exception) {
-                Log::info('PIN sign-in: the office was not told about the ended sign-in: '.$exception->getMessage());
+                Log::info('PIN sign-in: the office was not told about the ended sign-in: '.LogText::reason($exception));
             }
         }
 

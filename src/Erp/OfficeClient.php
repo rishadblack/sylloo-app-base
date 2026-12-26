@@ -10,6 +10,7 @@ use Rishadblack\SyllooAppBase\Device\Activation;
 use Rishadblack\SyllooAppBase\Device\DeviceState;
 use Rishadblack\SyllooAppBase\SignIn\BrowserSignIn;
 use Rishadblack\SyllooAppBase\SignIn\SignedInPerson;
+use Rishadblack\SyllooAppBase\Support\LogText;
 use Throwable;
 
 /**
@@ -129,11 +130,11 @@ class OfficeClient
         try {
             return OfficeAnswer::fromResponse($send(), $complete);
         } catch (HttpClientException $exception) {
-            Log::info('Office call: not reached: '.$exception->getMessage());
+            Log::info('Office call: not reached: '.LogText::reason($exception));
 
             return OfficeAnswer::unreachable();
         } catch (Throwable $exception) {
-            Log::warning('Office call failed: '.$exception->getMessage());
+            Log::warning('Office call failed: '.LogText::reason($exception));
 
             return new OfficeAnswer(OfficeOutcome::Unexpected);
         }

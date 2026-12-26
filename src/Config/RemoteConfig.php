@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Rishadblack\SyllooAppBase\Support\AppInfo;
+use Rishadblack\SyllooAppBase\Support\LogText;
 use Rishadblack\SyllooAppBase\Update\AppUpdateService;
 use Throwable;
 
@@ -88,7 +89,7 @@ class RemoteConfig
         try {
             $response = Http::acceptJson()->timeout(10)->connectTimeout(5)->get((string) config('erp.remote_config.url'));
         } catch (Throwable $exception) {
-            Log::info('Remote config: could not download it: '.$exception->getMessage());
+            Log::info('Remote config: could not download it: '.LogText::reason($exception));
 
             return false;
         }
@@ -189,7 +190,7 @@ class RemoteConfig
                 }
             }
         } catch (Throwable $exception) {
-            Log::warning('Remote config: could not read the kept file: '.$exception->getMessage());
+            Log::warning('Remote config: could not read the kept file: '.LogText::reason($exception));
         }
 
         return $this->payload;

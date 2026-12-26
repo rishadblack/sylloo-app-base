@@ -5,6 +5,7 @@ namespace Rishadblack\SyllooAppBase\Device;
 use Closure;
 use Illuminate\Support\Facades\Log;
 use Rishadblack\SyllooAppBase\Erp\DeviceApi;
+use Rishadblack\SyllooAppBase\Support\LogText;
 use Throwable;
 
 /**
@@ -34,7 +35,7 @@ class DeviceStateCheck
         try {
             $response = ($this->api)()->deviceState();
         } catch (Throwable $exception) {
-            Log::info('Device state: the ERP could not be reached: '.$exception->getMessage());
+            Log::info('Device state: the ERP could not be reached: '.LogText::reason($exception));
 
             return null;
         }

@@ -47,6 +47,26 @@ describe('verifyInstaller', () => {
     it('checks nothing while no public key is built in', () => {
         expect(verifyInstaller(installer('x'), { version: '2.7.0' }, '')).toBeNull();
     });
+
+    it('refuses every update when the app requires a key and has none', () => {
+        const file = installer('x');
+
+        expect(verifyInstaller(file, { version: '2.7.0', syllooSignature: signatureFor(file, '2.7.0') }, '', { requireKey: true })).toBe('No update key is built into this app.');
+    });
+
+    it('accepts only the update key once the app has one, while older apps still accept the first signature', () => {
+        const second = generateKeyPairSync('ed25519');
+        const updateOnlyKey = second.publicKey.export({ format: 'der', type: 'spki' }).subarray(12).toString('base64');
+        const file = installer('the real installer');
+        const message = Buffer.from(signedMessage('2.7.0', fileSha512(file)));
+        const first = signatureFor(file, '2.7.0');
+        const both = { version: '2.7.0', syllooSignature: first, syllooUpdateSignature: sign(null, message, second.privateKey).toString('base64') };
+
+        expect(verifyInstaller(file, both, rawPublicKey, { updateOnlyKey })).toBeNull();
+        expect(verifyInstaller(file, both, rawPublicKey)).toBeNull();
+        expect(verifyInstaller(file, { version: '2.7.0', syllooSignature: first }, rawPublicKey, { updateOnlyKey })).not.toBeNull();
+        expect(verifyInstaller(file, { ...both, syllooUpdateSignature: first }, rawPublicKey, { updateOnlyKey })).not.toBeNull();
+    });
 });
 
 describe('checkUpdateSignatures', () => {
@@ -64,6 +84,38 @@ describe('checkUpdateSignatures', () => {
 
         expect(await autoUpdater.verifySignature(file)).toBeNull();
         expect(await autoUpdater.verifySignature(installer('a different installer'))).not.toBeNull();
+    });
+
+    it('checks the waiting installer again right before it runs', () => {
+        const file = installer('the real installer');
+        const runs: unknown[][] = [];
+        const problems: string[] = [];
+        const autoUpdater = Object.assign(updater(), {
+            installerPath: file as string | null,
+            install: (...args: unknown[]) => {
+                runs.push(args);
+
+                return true;
+            },
+        });
+        autoUpdater.on('error', (error: Error) => problems.push(error.message));
+
+        checkUpdateSignatures(autoUpdater, rawPublicKey, 'win32');
+        autoUpdater.emit('update-available', { version: '2.7.0', syllooSignature: signatureFor(file, '2.7.0') });
+
+        expect(autoUpdater.install(true, false)).toBe(true);
+        expect(runs).toEqual([[true, false]]);
+
+        writeFileSync(file, 'swapped while it waited');
+
+        expect(autoUpdater.install(true, false)).toBe(false);
+        expect(runs).toHaveLength(1);
+        expect(problems).toEqual(['The update signature does not match the downloaded file.']);
+
+        // Nothing downloaded: electron-updater reports that itself
+        autoUpdater.installerPath = null;
+        autoUpdater.install();
+        expect(runs).toHaveLength(2);
     });
 
     it('refuses a download when no signed release was announced', async () => {

@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Log;
 use Rishadblack\SyllooAppBase\Contracts\ReleaseSteps;
 use Rishadblack\SyllooAppBase\Device\DeviceState;
 use Rishadblack\SyllooAppBase\Events\DeviceReleased;
+use Rishadblack\SyllooAppBase\Support\LogText;
 use Throwable;
 
 /**
@@ -117,7 +118,7 @@ class DeviceRelease
         try {
             $api->released();
         } catch (Throwable $exception) {
-            Log::info('Release: the ERP was not told the terminal is clean: '.$exception->getMessage());
+            Log::info('Release: the ERP was not told the terminal is clean: '.LogText::reason($exception));
         }
 
         $this->device->forgetActivation();

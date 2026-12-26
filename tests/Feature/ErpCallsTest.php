@@ -127,3 +127,17 @@ describe('refusals', function () {
         }
     });
 });
+
+it('does not call the ERP away because a quick question got its answer too late, only when it could not connect', function (string $error, bool $away) {
+    Http::fake(fn () => throw new ConnectionException($error));
+
+    foreach (range(1, 3) as $ignored) {
+        expect(fn () => (new ApiService(activatedDevice()))->postOnce('/v1/coupon-check', [], 2))->toThrow(ConnectionException::class);
+    }
+
+    expect(ErpCircuitBreaker::isOpen())->toBe($away);
+})->with([
+    'slow answer' => ['cURL error 28: Operation timed out after 2001 milliseconds with 0 bytes received', false],
+    'no connection in time' => ['cURL error 28: Connection timed out after 2001 milliseconds', true],
+    'refused' => ['cURL error 7: Failed to connect', true],
+]);

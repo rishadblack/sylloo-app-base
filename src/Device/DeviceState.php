@@ -97,13 +97,17 @@ class DeviceState
 
     public function isActivated(): bool
     {
+        $kept = [];
+
         foreach ($this->requiredSettings() as $key) {
-            if (! filled($this->get($key))) {
+            $kept[$key] = $this->get($key);
+
+            if (! filled($kept[$key])) {
                 return false;
             }
         }
 
-        return ! $this->activationKey->isUnreadable();
+        return ! ActivationKey::canNotRead($kept[ActivationKey::SETTING] ?? $this->get(ActivationKey::SETTING));
     }
 
     /**
@@ -121,11 +125,13 @@ class DeviceState
             return self::NOT_ACTIVATED;
         }
 
+        $blocked = $this->get('blocked');
+
         return match (true) {
-            $this->get('blocked') === 'device_released' => self::RELEASING,
+            $blocked === 'device_released' => self::RELEASING,
             (int) $this->get('is_locked') === 1 => self::LOCKED,
-            $this->get('blocked') === 'business_suspended' => self::BUSINESS_SUSPENDED,
-            $this->get('blocked') === 'employee_app_off' => self::EMPLOYEE_APP_OFF,
+            $blocked === 'business_suspended' => self::BUSINESS_SUSPENDED,
+            $blocked === 'employee_app_off' => self::EMPLOYEE_APP_OFF,
             $this->planEnded() => self::PLAN_ENDED,
             $this->needsUpdate() => self::UPDATE_NEEDED,
             default => $this->extraScreen(),

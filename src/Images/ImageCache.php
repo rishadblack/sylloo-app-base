@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Rishadblack\SyllooAppBase\Support\LogText;
 use Throwable;
 
 /**
@@ -109,10 +110,12 @@ class ImageCache
         }
 
         if (! self::isAllowedSource($url)) {
-            Log::warning('Image cache: '.Str::limit($url, 120).' is not on an ERP host; not downloaded');
+            Log::warning('Image cache: '.LogText::address($url).' is not on an ERP host; not downloaded');
 
             return null;
         }
+
+        $address = LogText::address($url);
 
         try {
             $existing = $this->existingPath($url);
@@ -128,7 +131,7 @@ class ImageCache
                 ->get($url);
 
             if (! $response->successful()) {
-                Log::warning("Image cache: {$url} answered {$response->status()}");
+                Log::warning("Image cache: {$address} answered {$response->status()}");
 
                 return null;
             }
@@ -137,7 +140,7 @@ class ImageCache
             $extension = self::CONTENT_TYPES[$contentType] ?? null;
 
             if ($extension === null) {
-                Log::warning("Image cache: {$url} is not an image ({$contentType})");
+                Log::warning("Image cache: {$address} is not an image ({$contentType})");
 
                 return null;
             }
@@ -145,7 +148,7 @@ class ImageCache
             $body = self::readCapped($response);
 
             if ($body === null || $body === '') {
-                Log::warning("Image cache: {$url} is empty or larger than ".self::MAX_BYTES.' bytes');
+                Log::warning("Image cache: {$address} is empty or larger than ".self::MAX_BYTES.' bytes');
 
                 return null;
             }
@@ -153,7 +156,7 @@ class ImageCache
             $path = self::DIRECTORY.'/'.sha1($url).'.'.$extension;
 
             if (! Storage::disk(self::DISK)->put($path, $body)) {
-                Log::warning("Image cache: could not store {$url}");
+                Log::warning("Image cache: could not store {$address}");
 
                 return null;
             }
@@ -163,11 +166,11 @@ class ImageCache
             return $path;
         } catch (ConnectionException $exception) {
             $this->offline = true;
-            Log::info("Image cache: {$url} could not be reached: ".$exception->getMessage());
+            Log::info("Image cache: {$address} could not be reached: ".LogText::reason($exception));
 
             return null;
         } catch (Throwable $exception) {
-            Log::warning("Image cache: could not cache {$url}: ".$exception->getMessage());
+            Log::warning("Image cache: could not cache {$address}: ".LogText::reason($exception));
 
             return null;
         }
@@ -308,7 +311,7 @@ class ImageCache
 
             return $saved ? $thumb : null;
         } catch (Throwable $exception) {
-            Log::info('Image cache: no small copy of '.$path.': '.$exception->getMessage());
+            Log::info('Image cache: no small copy of '.$path.': '.LogText::reason($exception));
 
             return null;
         }
