@@ -2,6 +2,13 @@
 
 All notable changes to `rishadblack/sylloo-app-base` are documented in this file.
 
+## 1.4.1 - 2026-12-28
+
+### Fixed
+
+- Pictures the ERP keeps on its CDN are downloaded again: `ImageCache` follows a redirect, at most two, and only to an
+  address images may come from. It refused every redirect, so the app had no copy of such a picture.
+
 ## 1.4.0 - 2026-12-26
 
 ### Fixed

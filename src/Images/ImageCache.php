@@ -2,6 +2,8 @@
 
 namespace Rishadblack\SyllooAppBase\Images;
 
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Psr7\UriResolver;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -29,6 +31,9 @@ class ImageCache
      * Largest image kept, in bytes.
      */
     public const MAX_BYTES = 5 * 1024 * 1024;
+
+    /** How often an image's address may lead to another one. */
+    protected const MAX_REDIRECTS = 2;
 
     /**
      * Image types kept, by content type, with the extension they are stored under.
@@ -124,11 +129,13 @@ class ImageCache
                 return $existing;
             }
 
-            // A redirect is never followed (it could lead off the ERP hosts), and the body is read as a stream so a large
-            // file is refused at the cap instead of being read whole.
-            $response = Http::connectTimeout(5)->timeout(15)
-                ->withOptions(['allow_redirects' => false, 'stream' => true])
-                ->get($url);
+            $response = self::download($url);
+
+            if ($response === null) {
+                Log::warning("Image cache: {$address} leads to an address that is not on an ERP host; not downloaded");
+
+                return null;
+            }
 
             if (! $response->successful()) {
                 Log::warning("Image cache: {$address} answered {$response->status()}");
@@ -174,6 +181,34 @@ class ImageCache
 
             return null;
         }
+    }
+
+    /**
+     * The answer to an image's address. The ERP sends a file its CDN holds on to the CDN, so a redirect is followed, but
+     * only to an address images may come from ({@see self::isAllowedSource()}); null when it leads elsewhere. The body is a
+     * stream, so a large file is refused at the cap instead of being read whole.
+     *
+     * @throws ConnectionException
+     */
+    protected static function download(string $url): ?Response
+    {
+        for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
+            if (! self::isAllowedSource($url)) {
+                return null;
+            }
+
+            $response = Http::connectTimeout(5)->timeout(15)
+                ->withOptions(['allow_redirects' => false, 'stream' => true])
+                ->get($url);
+
+            if (! $response->redirect() || $response->header('Location') === '') {
+                return $response;
+            }
+
+            $url = (string) UriResolver::resolve(new Uri($url), new Uri($response->header('Location')));
+        }
+
+        return $response;
     }
 
     /**

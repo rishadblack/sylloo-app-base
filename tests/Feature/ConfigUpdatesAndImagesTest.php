@@ -320,6 +320,37 @@ describe('the image cache', function () {
         ['https://sylloo.app.evil.example/logo.png', false],
     ]);
 
+    it('follows the ERP to its CDN, and keeps the copy under the address it was asked for', function () {
+        config(['erp.base_url' => 'https://erp.sylloo.app', 'erp.image_hosts' => ['sylloo.app', 'sylloo.eu']]);
+        Http::fake([
+            'erp.sylloo.app/*' => Http::response('', 302, ['Location' => 'https://cdn.sylloo.eu/t/logo.png']),
+            'cdn.sylloo.eu/*' => Http::response('png-bytes', 200, ['Content-Type' => 'image/png']),
+        ]);
+        $url = 'https://erp.sylloo.app/files/01k?v=aaa';
+
+        expect((new ImageCache)->cache($url))->toBe(ImageCache::DIRECTORY.'/'.sha1($url).'.png');
+        Storage::disk(ImageCache::DISK)->assertExists(ImageCache::DIRECTORY.'/'.sha1($url).'.png');
+        Http::assertSentCount(2);
+    });
+
+    it('never follows a redirect off the ERP hosts, or round in circles', function (string $location, int $requests) {
+        config(['erp.base_url' => 'https://erp.sylloo.app', 'erp.image_hosts' => ['sylloo.app', 'sylloo.eu']]);
+        Http::fake([
+            'erp.sylloo.app/*' => Http::response('', 302, ['Location' => $location]),
+            '*' => Http::response('png-bytes', 200, ['Content-Type' => 'image/png']),
+        ]);
+
+        expect((new ImageCache)->cache('https://erp.sylloo.app/files/01k'))->toBeNull()
+            ->and(Storage::disk(ImageCache::DISK)->allFiles())->toBe([]);
+        Http::assertSentCount($requests);
+    })->with([
+        'another site' => ['https://attacker.example/logo.png', 1],
+        'a look-alike' => ['https://cdn.sylloo.eu.attacker.example/logo.png', 1],
+        'a device in the shop' => ['https://192.168.0.1/logo.png', 1],
+        'without https' => ['http://cdn.sylloo.eu/logo.png', 1],
+        'itself' => ['/files/01k', 3],
+    ]);
+
     it('keeps a copy of an image once and refuses what is not an image', function () {
         Http::fake([
             'cdn.sylloo.app/logo.png' => Http::response('png-bytes', 200, ['Content-Type' => 'image/png']),
